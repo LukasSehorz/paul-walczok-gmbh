@@ -325,12 +325,19 @@ img.mark { width: auto; max-width: none; }        /* Unterseiten: ein Bild */
    aus, wo die Schichten das Band noch selbst bilden; ohne Sprung beim
    Uebergang. Deckkraft setzt main.js aus |sin| (erst ab rund 83 Grad, voll ab
    rund 88 Grad); sonst stuende sie bei mittleren Winkeln als Balken in der
-   Oeffnung des Buegels. */
+   Oeffnung des Buegels.
+   23.11.2026 (Lukas: "bei 90 Grad springt es leicht nach unten"): Das Band
+   begann bei 22,7 % und endete bei 100 %, der Buegel selbst reicht aber von
+   19,71 % bis 99,33 % (gemessen an marke-buegel-kante.svg). Beim Wechsel von
+   den Schichten auf das Band sprang die Oberkante deshalb rund 3 % nach unten.
+   Jetzt die Hoehe des Buegels, dazu knapp 1 % mehr: die Schichten kurz vor
+   90 Grad stehen durch die Perspektive einen Hauch groesser (gemessen bei
+   87,5 und 92,5 Grad). Oben und unten leicht gerundet. */
 .mark__kante {
-  position: absolute; top: 22.7%; bottom: 0;
+  position: absolute; top: 18.3%; bottom: 0;
   left: calc(41.19% - var(--dicke) * .5); width: var(--dicke);
   background: var(--mark-kante);
-  border-radius: 0 0 2px 2px;
+  border-radius: 2px;
   opacity: var(--kante, 0);
   transform: translateZ(calc(var(--dicke) * -.5 + 1px));
 }
