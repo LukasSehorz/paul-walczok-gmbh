@@ -31,7 +31,7 @@
 <link rel="preload" as="font" type="font/woff2" href="fonts/xn7gYHE41ni1AdIRggexSg.woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css?v=20261009">
 <link rel="preload" as="image" href="assets/img/hero-poster.jpg" fetchpriority="high">
-<link rel="stylesheet" href="css/styles.css?v=20261123c">
+<link rel="stylesheet" href="css/styles.css?v=20261203">
 
 <!-- Die versteckten Startzustaende haengen an `.gsap`; die Klasse wird erst gesetzt,
      wenn der GSAP-Stack nachweislich geladen ist. Faellt eine Vendor-Datei aus,
@@ -92,18 +92,15 @@
       <a class="brand__link" href="#top" aria-label="Paul Walczok GmbH, zum Seitenanfang">
         <!-- Bildmarke aus der Vektordatei des Kunden (Patch der Arbeitskleidung,
              13.11.2026), Optik wie auf dem Patch: heller Koerper, blaue Linien.
-             Runde 3 (19.11.2026): Beim Scrollen dreht sich der Buegel als
-             Platte mit echter Dicke um die senkrechte Achse, der Bolzen
-             (Drehteil, sieht aus jeder Richtung gleich aus) bleibt stehen.
-             Im HTML steht nur die ganze Marke als ein Bild (Rueckfall ohne
-             JavaScript und bei reduzierter Bewegung). js/main.js baut daraus
-             die Schichten; die Bildadressen samt Versionsnummer stehen in den
-             data-Attributen. Aufbau und Gruende: css/styles.css, "Marke und
+             03.12.2026 (Georg: "wie eine Messschraube, die Formen wie echt"):
+             Beim Scrollen dreht sich sein SOLIDWORKS-Modell als echtes 3D
+             (js/marke3d.js, Modell assets/3d/marke.bin.gz aus
+             tools/logo-3d/export.py). Im HTML steht die ganze Marke als ein
+             Bild: Rueckfall ohne JavaScript, ohne WebGL2 und bei reduzierter
+             Bewegung. Aufbau und Gruende: css/styles.css, "Marke und
              Schriftzug". -->
         <span class="mark" id="mark" aria-hidden="true"
-              data-buegel="assets/img/marke-buegel.svg?v=20261113c"
-              data-kante="assets/img/marke-buegel-kante.svg?v=20261123c"
-              data-bolzen="assets/img/marke-bolzen.svg?v=20261113c">
+              data-modell="assets/3d/marke.bin.gz?v=20261203">
           <img class="mark__flach" src="assets/img/logo-mark-vektor.svg?v=20261113c" width="139" height="90" alt="" decoding="async">
         </span>
         <!-- Rechts neben der Marke der Original-Schriftzug aus der CI des Kunden
@@ -502,9 +499,11 @@
     <!-- nachfordern: Freigabe aller abgebildeten Personen fuer die
          Veroeffentlichung (auf dem Foto sind auch zwei Kinder), ggf. Namen
          fuer die Bildunterschrift. -->
+    <!-- 03.12.2026: Hintergrund verlaeuft ins Unscharfe (Wunsch Georg), Personen
+         unveraendert, siehe tools/fotos-vor-ort/team_unscharf.py. -->
     <figure class="team rv">
       <div class="frame">
-        <img src="assets/img/vo-team.jpg" width="2000" height="1000" loading="lazy" decoding="async"
+        <img src="assets/img/vo-team.jpg?v=20261203" width="2000" height="1000" loading="lazy" decoding="async"
              alt="Gruppenfoto des Teams der Paul Walczok GmbH in der Fertigungshalle in Essenbach, mit zwei Kindern">
       </div>
       <figcaption>Unser Team in Essenbach</figcaption>
@@ -1042,14 +1041,18 @@
       <div class="car__l">
         <figure class="car__img rv">
           <div class="frame">
-            <!-- 19.11.2026: Standbild aus dem Film vom Termin vor Ort (Clip 0218,
-                 9,5 s), siehe tools/fotos-vor-ort/videos.sh. Ein Mitarbeiter bei
-                 der Arbeit statt eines Maschinenbilds. -->
-            <img src="assets/img/vo-laser-mitarbeiter.jpg" width="1200" height="900" loading="lazy" decoding="async"
-                 alt="Mitarbeiter am Mikroskop der Laserschweißanlage">
+            <!-- 03.12.2026: Wunsch Georg Fleischmann, bei den Stellen jemand an
+                 einer Dreh- oder Fraesmaschine statt Laserschweissen. Foto aus dem
+                 eigenen Instagram-Konto (Beitrag CVAFgM_M1zd), siehe
+                 tools/fotos-vor-ort/karriere.py. Vorher: vo-laser-mitarbeiter.jpg.
+                 nachfordern: Georg bestaetigt, dass der Mitarbeiter noch im Betrieb
+                 und mit dem Foto einverstanden ist, sonst neues Foto von Georg. -->
+            <img src="assets/img/karriere-fraesen.jpg" width="1200" height="900" loading="lazy" decoding="async"
+                 style="object-position: 50% 30%"
+                 alt="Mitarbeiter an der Bedienung des Hermle-Bearbeitungszentrums">
           </div>
           <!-- Die Schicht-Aussage steht schon im Lead und im ersten Vorteil darunter. -->
-          <figcaption>Am Mikroskop der Laserschweißanlage</figcaption>
+          <figcaption>An der Bedienung des Hermle-Bearbeitungszentrums</figcaption>
         </figure>
 
         <ul class="car__ben">
@@ -1531,6 +1534,7 @@
 <script src="js/vendor/ScrollTrigger.min.js"></script>
 <script src="js/vendor/SplitText.min.js"></script>
 <script src="js/vendor/lenis.min.js"></script>
-<script src="js/main.js?v=20261123c"></script>
+<script src="js/marke3d.js?v=20261203"></script>
+<script src="js/main.js?v=20261203"></script>
 </body>
 </html>

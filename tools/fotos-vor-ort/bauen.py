@@ -50,7 +50,8 @@ BILDER = {
     # Laserschweissen, eigener Block
     "vo-laser-anlage":      ("0204", 0.00, 0.00, 1.00, Q169, 1400, 1.00),
     "vo-laser-kopf":        ("0206", 0.00, 0.00, 1.00, Q169, 1400, 1.00),
-    # Unternehmen: Teamfoto gross, alle neun Personen ganz im Bild
+    # Unternehmen: Teamfoto gross, alle neun Personen ganz im Bild.
+    # Hintergrund unscharf (Wunsch Georg 03.12.2026): danach team_unscharf.py laufen lassen
     "vo-team":              ("0117", 0.14, 0.09, 0.76, Q21,  2000, 1.00),
     # Blick in die Halle, Karten 4:3
     "vo-halle-galerie":     ("0182", 0.00, 0.00, 0.75, Q43,  1000, 1.00),

@@ -21,12 +21,11 @@ Ablauf je Teil:
     Vektorlinie, deshalb bleibt die Marke in jeder Groesse scharf.
 
 Ergebnis in assets/img/:
-  marke-bolzen.svg, marke-buegel.svg  (Kopfzeile, gleiche viewBox, deckungsgleich)
-  marke-buegel-kante.svg              (19.11.2026: einfarbige Silhouette des
-                                       Buegels in der Kantenfarbe, ohne Linien;
-                                       daraus schichtet js/main.js die Dicke
-                                       der Platte beim Drehen)
-  logo-mark-vektor.svg                (beides zusammen: Fusszeile, Favicons)
+  logo-mark-vektor.svg                (Bolzen und Buegel zusammen: Fusszeile,
+                                       Favicons, Ersatzbild der Kopfzeile)
+  Seit 03.12.2026 dreht in der Kopfzeile Georgs echtes 3D-Modell
+  (tools/logo-3d, js/marke3d.js). Die frueheren Ebenen marke-bolzen.svg,
+  marke-buegel.svg und marke-buegel-kante.svg entstehen nicht mehr.
 Braucht: numpy, scipy, pillow; node mit puppeteer-core (siehe render.js).
 """
 import base64, io, os, re, subprocess, tempfile
@@ -121,11 +120,5 @@ with tempfile.TemporaryDirectory() as tmp:
         ps = "\n".join(pf)
         b64, kanten[teil] = fuellung(ps, loecher, tmp)
         eb[teil] = ebene(b64, ps)
-datei("marke-bolzen.svg", eb["bolzen"], "nur der Bolzen")
-datei("marke-buegel.svg", eb["buegel"], "nur der Buegel")
 datei("logo-mark-vektor.svg", eb["buegel"] + "\n" + eb["bolzen"], "ganz")
-datei("marke-buegel-kante.svg",
-      f'<image x="{VB[0]}" y="{VB[1]}" width="{VB[2]}" height="{VB[3]}" preserveAspectRatio="none" '
-      f'xlink:href="data:image/png;base64,{kanten["buegel"]}"/>',
-      f"Silhouette des Buegels in der Kantenfarbe {KANTE}, ohne Linien (Dicke beim Drehen)")
 print(f"Drehachse bei {(ACHSE_X - VB[0]) / VB[2] * 100:.2f} % der Breite")

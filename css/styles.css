@@ -261,92 +261,18 @@ a[href^="mailto:"], a[href^="tel:"] { white-space: nowrap; }
   height: calc(var(--wm-h) * 1.25); aspect-ratio: 139.02 / 89.82;
 }
 img.mark { width: auto; max-width: none; }        /* Unterseiten: ein Bild */
-/* Startseite (Runde 3, 19.11.2026, Kunde: beim Drehen "duenn wie Papier",
-   er will ein Bauteil mit Tiefe). Im HTML steht als Rueckfall nur die ganze
-   Marke als ein Bild (.mark__flach). js/main.js baut daraus beim Start ein
-   echtes 3D-Bauteil, ausser bei reduzierter Bewegung:
-
-     .mark__raum   Perspektive, Fluchtpunkt auf der Drehachse
-       .mark__welt preserve-3d: Buegel und Bolzen liegen in EINEM 3D-Raum,
-                   der Browser sortiert sie nach Tiefe
-         .mark__dreh  der Buegel, dreht um die senkrechte Achse durch die
-                      Bolzenmitte (41,19 % der Breite) und die Mitte der
-                      Plattendicke
-           .mark__s   23 Schichten von z = 0 (Vorderseite) bis -dicke
-                      (Rueckseite), je als linke und rechte Haelfte. Vorder- und
-                      Rueckseite zeigen das normale Bild, die Schichten
-                      dazwischen die einfarbige Silhouette in der Kantenfarbe
-                      (marke-buegel-kante.svg): beim Drehen ergibt das ein
-                      durchgehendes Band als Plattenkante. Abstand der
-                      Schichten unter 0,5 px.
-         .mark__z     der Bolzen, flach, in der Mitte der Plattendicke
-         .mark__kante die Platte genau seitlich (90/270 Grad), wo jede
-                      Schicht unendlich duenn ist; nur dort sichtbar.
-
-   Die Haelften (clip-path wie bisher, an der Achse um einen Hauch
-   ueberlappend) bleiben, damit die Tiefe gegen den Bolzen auch in Browsern
-   stimmt, die sich schneidende Flaechen nicht teilen. Keine Eigenschaft, die
-   preserve-3d abflacht (overflow, opacity, filter, clip-path, mask), auf
-   .mark__welt und .mark__dreh; clip-path und opacity nur auf den Blaettern.
-   In Ruhe (0 Grad) steht die Vorderseite bei z = 0 und damit exakt so gross
-   wie das flache Bild; der Bolzen liegt bei -dicke/2 und wird um genau den
-   Faktor vergroessert, den die Perspektive ihm nimmt (1 + dicke/2/p). */
-.mark {
-  --dicke: calc(var(--wm-h) * .18);
-  --p: calc(var(--wm-h) * 11);
-  /* Kantenfarbe, gleich wie in marke-buegel-kante.svg (tools/logo-vektor) */
-  --mark-kante: #8FA3E3;
-}
+/* Startseite: Im HTML steht als Rueckfall die ganze Marke als ein Bild
+   (.mark__flach). Seit 03.12.2026 legt js/marke3d.js darueber eine
+   WebGL-Zeichenflaeche (.mark__3d) mit Georgs 3D-Modell der Messschraube;
+   sobald sie gezeichnet hat, bekommt .mark die Klasse is-3d und das flache
+   Bild tritt zurueck. Die Zeichenflaeche ist breiter als der Kasten und reicht
+   links ueber ihn hinaus: Beim Drehen schwenkt der lange Arm auf die andere
+   Seite der Achse (Lage und Groesse setzt marke3d.js). Fruehere Fassung mit
+   gestapelten Bildschichten (19.11.) bis Commit 9fbd948. */
 .mark img { display: block; max-width: none; }
-.mark__flach, .mark__raum, .mark__welt, .mark__dreh, .mark__s, .mark__z {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-}
-.mark__raum { perspective: var(--p); perspective-origin: 41.19% 50%; }
-.mark__welt, .mark__dreh { transform-style: preserve-3d; }
-.mark__dreh {
-  transform-origin: 41.19% 50% calc(var(--dicke) * -.5);
-  transform: rotateY(var(--dreh, 0deg));
-}
-/* Die Schicht i sitzt bei translateZ(-dicke * i / n); --i und --n setzt
-   main.js (n = 22 Abstaende, also unter 0,5 px bei der groessten Marke: mit
-   11 Abstaenden zeigte das Band bei 85 Grad noch feine Streifen). */
-.mark__s { transform: translateZ(calc(var(--dicke) * var(--i, 0) / var(--n, 22) * -1)); }
-.mark__s--l { clip-path: inset(0 58.5% 0 0); }
-.mark__s--r { clip-path: inset(0 0 0 40.9%); }
-.mark__z {
-  transform-origin: 41.19% 50%;
-  transform: translateZ(calc(var(--dicke) * -.5)) scale(calc(1 + .5 * .18 / 11));
-}
-/* Stirnseite fuer genau seitlich (90/270 Grad): Dort sind alle Schichten
-   reine Kanten. Sichtbar ist dann der Buegel als Band, so breit wie die Platte
-   dick ist und so hoch wie der Buegel (Oberkante der Messflaechen bei 22,7 %
-   bis zum Bogen unten), an der Achse. Es liegt knapp VOR dem Bolzen: die zum
-   Betrachter gedrehte Haelfte steht vor ihm, so sieht es auch bei 85 Grad
-   aus, wo die Schichten das Band noch selbst bilden; ohne Sprung beim
-   Uebergang. Deckkraft setzt main.js aus |sin| (erst ab rund 83 Grad, voll ab
-   rund 88 Grad); sonst stuende sie bei mittleren Winkeln als Balken in der
-   Oeffnung des Buegels.
-   23.11.2026 (Lukas: "bei 90 Grad springt es leicht nach unten"): Das Band
-   begann bei 22,7 % und endete bei 100 %, der Buegel selbst reicht aber von
-   19,71 % bis 99,33 % (gemessen an marke-buegel-kante.svg). Beim Wechsel von
-   den Schichten auf das Band sprang die Oberkante deshalb rund 3 % nach unten.
-   Jetzt die Hoehe des Buegels, dazu knapp 1 % mehr: die Schichten kurz vor
-   90 Grad stehen durch die Perspektive einen Hauch groesser (gemessen bei
-   87,5 und 92,5 Grad). Oben und unten leicht gerundet. */
-.mark__kante {
-  position: absolute; top: 18.3%; bottom: 0;
-  left: calc(41.19% - var(--dicke) * .5); width: var(--dicke);
-  background: var(--mark-kante);
-  border-radius: 2px;
-  opacity: var(--kante, 0);
-  transform: translateZ(calc(var(--dicke) * -.5 + 1px));
-}
-/* In Ruhe nur die Vorderseite: keine Kantenfarbe am Rand der Linien. */
-.mark.is-ruhe .mark__s:not(.mark__s--vorn) { visibility: hidden; }
-/* Genau seitlich (bis rund 2 Grad um 90/270) sind alle Schichten nur noch
-   Kanten und zeichnen haarfeine helle Striche ueber den Bolzen; dort steht
-   allein die Stirnseite (.is-seitlich setzt main.js). */
-.mark.is-seitlich .mark__s { visibility: hidden; }
+.mark__flach { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mark__3d { position: absolute; top: 0; pointer-events: none; }
+.mark.is-3d .mark__flach { visibility: hidden; }
 
 .brand__wm { display: block; flex: none; height: var(--wm-h); width: auto; max-width: none; }
 

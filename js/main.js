@@ -154,62 +154,20 @@
   initHintergrundfilme();
 
   /* ============================================================== LOGO ==
-     DREHUNG. Die Bildmarke besteht aus Buegel und Bolzen (Vektordatei des
-        Kunden). Beim Scrollen schwenkt der Buegel um die senkrechte Achse, wie
-        das Bauteil in der SOLIDWORKS-Aufnahme des Kunden auf dem Drehteller;
-        der Bolzen ist ein Drehteil und bleibt stehen.
-
-        Runde 3 (19.11.2026, Kunde: beim Drehen "duenn wie Papier"): Der
-        Buegel ist jetzt eine Platte mit Dicke. baueMarke() ersetzt das flache
-        Rueckfallbild durch 23 Schichten (Vorder- und Rueckseite als Bild,
-        dazwischen die Silhouette in der Kantenfarbe), je als linke und rechte
-        Haelfte, plus Bolzen und Stirnseite in einem gemeinsamen 3D-Raum. Die
-        Tiefenreihenfolge (Bolzen vor oder hinter einer Haelfte) macht der
-        Browser selbst; das fruehere data-vorn entfaellt. Aufbau im CSS.
-        Gesetzt werden nur --dreh (Winkel) und --kante (Deckkraft der
-        Stirnseite, nur nahe 90 und 270 Grad), dazu .is-ruhe bei 0 Grad.
-
-        Die Drehung folgt dem Scrollweg (eine halbe Umdrehung je
-        Bildschirmhoehe; abwaerts vorwaerts, aufwaerts rueckwaerts), gedaempft,
-        damit nichts springt. Wird 1,2 s lang nicht gescrollt, laeuft die Marke
-        in 1,5 s mit weichem Auslauf zur naechsten vollen Umdrehung zurueck: in
-        Ruhe und beim Laden zeigt sie genau die Ansicht des Kunden. Bei
-        reduzierter Bewegung wird nichts aufgebaut, die Marke steht still.
-
-        window.__markHold (Grad) friert einen Winkel ein, nur fuer
-        Bildschirmfotos. */
-  function baueMarke(m) {
-    var SCHICHTEN = 22;                       /* Abstaende; 23 Lagen von 0 bis -dicke */
-    var d = m.dataset;
-    if (!d.buegel || !d.kante || !d.bolzen) return false;
-    function el(tag, cls) { var e = document.createElement(tag); e.className = cls; return e; }
-    function bild(src, cls) {
-      var i = el('img', cls); i.src = src; i.alt = ''; i.decoding = 'async';
-      i.width = 139; i.height = 90; return i;
-    }
-    var raum = el('span', 'mark__raum'), welt = el('span', 'mark__welt'), dreh = el('span', 'mark__dreh');
-    for (var i = 0; i <= SCHICHTEN; i++) {
-      var aussen = i === 0 || i === SCHICHTEN;
-      ['l', 'r'].forEach(function (seite) {
-        var s = bild(aussen ? d.buegel : d.kante, 'mark__s mark__s--' + seite + (i === 0 ? ' mark__s--vorn' : ''));
-        s.style.setProperty('--i', i);
-        dreh.appendChild(s);
-      });
-    }
-    welt.appendChild(dreh);
-    welt.appendChild(bild(d.bolzen, 'mark__z'));
-    welt.appendChild(el('span', 'mark__kante'));
-    raum.appendChild(welt);
-    var flach = m.querySelector('.mark__flach');
-    if (flach) flach.remove();
-    m.style.setProperty('--n', SCHICHTEN);
-    m.appendChild(raum);
-    m.classList.add('is-3d', 'is-ruhe');
-    return true;
-  }
-
+     DREHUNG. Seit 03.12.2026 (Georgs Wunsch: "wie eine Messschraube, die
+     Formen wie echt") zeichnet js/marke3d.js sein SOLIDWORKS-Modell als
+     echtes 3D in WebGL: Koerper hell, blaue Kanten wie auf dem Patch. Vorher
+     war der Buegel nur als Umriss in die Tiefe gestapelt (pixelig).
+     Bis das Modell geladen ist (und wenn WebGL2 fehlt), steht die flache
+     Marke. Beim Scrollen dreht sich die Messschraube um die Achse des
+     Bolzens (eine halbe Umdrehung je Bildschirmhoehe, abwaerts vorwaerts,
+     aufwaerts rueckwaerts), gedaempft. Wird 1,2 s nicht gescrollt, laeuft sie
+     in 1,5 s weich zur naechsten vollen Umdrehung zurueck: in Ruhe steht immer
+     die Ansicht des Logos. Bei reduzierter Bewegung wird nichts geladen.
+     window.__markHold (Grad) friert einen Winkel ein, nur fuer
+     Bildschirmfotos. */
   var mark = document.getElementById('mark');
-  if (mark && !reduce && baueMarke(mark)) {
+  function starteDrehung(marke) {
     var RUHE_MS = 1200, RUECKKEHR_MS = 1500;
     var jetzt = function () { return (window.performance && performance.now) ? performance.now() : Date.now(); };
     var zielGrad = 0, grad = 0, gesetzt = null, tVor = null, letzterScroll = -1e9;
@@ -254,23 +212,12 @@
       var g = ruht ? zielGrad : grad;
       if (typeof window.__markHold === 'number') g = window.__markHold;
       g = ((g % 360) + 360) % 360;
-      g = Math.round(g * 2) / 2;                           /* halbe Grad reichen */
+      g = Math.round(g * 4) / 4;                           /* Viertelgrad reicht */
       if (g !== gesetzt) {
         gesetzt = g;
-        mark.style.setProperty('--dreh', g + 'deg');
-        /* Stirnseite nur nahe 90 und 270 Grad: dort sind alle Schichten
-           hauchduenn. Deckkraft faehrt mit |sin| von 0,992 (rund 83 Grad)
-           bis 0,9994 (rund 88 Grad) hoch; bei 85 Grad bilden die Schichten
-           das Band noch selbst, die Stirnseite liegt deckungsgleich darauf. */
-        var sn = Math.abs(Math.sin(g * Math.PI / 180));
-        var k = Math.max(0, Math.min(1, (sn - 0.992) / 0.0074));
-        mark.style.setProperty('--kante', k.toFixed(3));
-        mark.classList.toggle('is-ruhe', g === 0);
-        /* Bis rund 2 Grad um 90/270 nur die Stirnseite, die Schichten sind
-           dort reine Kanten (helle Haarstriche ueber dem Bolzen). */
-        mark.classList.toggle('is-seitlich', Math.abs(Math.cos(g * Math.PI / 180)) < 0.035);
+        marke.setAngle(g);
       }
-      if (ruht) {
+      if (ruht && typeof window.__markHold !== 'number') {
         grad = zielGrad;
         laeuft = false;
         return;               /* Takt anhalten, bis wieder gescrollt wird */
@@ -279,7 +226,19 @@
     };
     if (typeof window.__markHold === 'number') wecken();
   }
-
+  if (mark && !reduce && window.Marke3D && mark.dataset.modell) {
+    /* Erst nach dem Laden der Seite holen (rund 210 KB), damit das Modell
+       den Seitenaufbau nicht bremst. */
+    var holeMarke = function () {
+      window.Marke3D.init(mark, mark.dataset.modell).then(function (marke) {
+        if (!marke) return;
+        mark.classList.add('is-3d');
+        starteDrehung(marke);
+      }).catch(function () { /* flache Marke bleibt stehen */ });
+    };
+    if (document.readyState === 'complete') setTimeout(holeMarke, 50);
+    else window.addEventListener('load', function () { setTimeout(holeMarke, 50); });
+  }
   if (!hasGsap || reduce) { initForm(); return; }
 
   initForm();
