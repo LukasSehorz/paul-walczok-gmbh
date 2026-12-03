@@ -11,9 +11,14 @@ Vernetzt mit OCCT (Paket cadquery-ocp), dann:
 Format (little endian):
   uint32 nV, uint32 nI, float32 scale, float32 cx, cy, cz
   int16  pos[nV*3]   (Modellkoordinaten / scale * 32767, zentriert)
-  int8   nrm[nV*4]   (x, y, z, 0)
+  int8   nrm[nV*4]   (x, y, z, Platte): 4. Wert 127 = Knoten gehoert zur
+                     Platte des Buegels, sonst 0 (der Browser faerbt die
+                     Schmalseiten der Platte blau)
   uint16 grp[nV]
   uint16|uint32 idx[nI]  (uint16, wenn nV < 65536)
+Die Platte des Buegels ist in Georgs Modell 3 mm dick. Von der Seite war sie
+damit nur ein Strich (Lukas, 03.12.2026: "so duenn, wenn man es dreht"). Sie
+wird hier auf PLATTE_MM verdickt; die Frontansicht bleibt unveraendert.
 Aufruf: python export.py [deflection]
 """
 import os, sys, struct
@@ -24,6 +29,42 @@ import mesh
 defl = float(sys.argv[1]) if len(sys.argv) > 1 else 0.15
 V, F, FID = mesh.load_mesh(deflection=defl, angular=float(os.environ.get("ANG","0.2")), face_ids=True)
 nfaces = int(FID.max()) + 1
+
+# --- Platte des Buegels finden und verdicken --------------------------------
+# Das Modell besteht aus zwei Koerpern: Bolzen (z bis +-22) und Buegel mit
+# Spindeln (z bis +-5,5). Platte = alle Flaechen des Buegels, die ganz in
+# |z| <= 1,5 liegen.
+PLATTE_MM = float(os.environ.get("PLATTE", "10"))
+_q = np.round(V / 1e-3).astype(np.int64)
+_, _inv = np.unique(_q, axis=0, return_inverse=True)
+_par = np.arange(_inv.max() + 1)
+def _find(x):
+    while _par[x] != x:
+        _par[x] = _par[_par[x]]
+        x = _par[x]
+    return x
+for _tri in _inv[F]:
+    _a = _find(_tri[0])
+    for _k in _tri[1:]:
+        _b = _find(_k)
+        if _a != _b:
+            _par[_b] = _a
+_comp = np.array([_find(i) for i in range(len(_par))])[_inv]
+buegel = np.zeros(len(V), dtype=bool)
+for _c in np.unique(_comp):
+    _m = _comp == _c
+    if np.abs(V[_m, 2]).max() < 10:
+        buegel |= _m
+fz = np.zeros(nfaces)
+np.maximum.at(fz, FID, np.abs(V[F][:, :, 2]).max(axis=1))
+fb = np.zeros(nfaces, dtype=bool)
+fb[FID] = buegel[F[:, 0]]
+platte_f = fb & (fz <= 1.5 + 1e-4)
+platte_v = np.zeros(len(V), dtype=bool)
+platte_v[F[platte_f[FID]].ravel()] = True
+V = V.copy()
+V[platte_v, 2] *= PLATTE_MM / 3.0
+print('Platte:', int(platte_f.sum()), 'Flaechen,', int(platte_v.sum()), 'Knoten, Dicke', PLATTE_MM, 'mm')
 
 # Dreiecksnormalen
 a, b, c = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]
@@ -79,6 +120,7 @@ scale = float(np.abs(P).max())
 pos = np.round(P / scale * 32767).astype(np.int16)
 nrm = np.zeros((len(V), 4), dtype=np.int8)
 nrm[:, :3] = np.round(vn * 127).astype(np.int8)
+nrm[platte_v, 3] = 127
 idx = F.astype(np.uint16 if len(V) < 65536 else np.uint32)
 
 out = os.path.join(os.path.dirname(__file__), '..', '..', 'assets', '3d', 'marke.bin')

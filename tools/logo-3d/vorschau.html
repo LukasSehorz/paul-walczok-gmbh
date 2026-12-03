@@ -5,7 +5,7 @@
 <div id="w"></div>
 <script src="../../js/marke3d.js"></script>
 <script>
-var q=new URLSearchParams(location.search); if(q.get('r')) window.__markeR=+q.get('r'); if(q.get('rs')) window.__markeRs=+q.get('rs'); window.__marke={pitch:q.get('p')!=null?+q.get('p'):null,s:q.get('s')!=null?+q.get('s'):null,y:q.get('y')!=null?+q.get('y'):null}; var winkel=(q.get('w')||'0,30,60,85,90,120,180').split(',').map(Number), cls=q.get('k')||'gross';
+var q=new URLSearchParams(location.search); if(q.get('r')) window.__markeR=+q.get('r'); if(q.get('rs')) window.__markeRs=+q.get('rs'); window.__marke={pitch:q.get('p')!=null?+q.get('p'):null,s:q.get('s')!=null?+q.get('s'):null,y:q.get('y')!=null?+q.get('y'):null,weg:q.get('weg')!=null?+q.get('weg'):null,wego:q.get('wego')!=null?+q.get('wego'):null}; var winkel=(q.get('w')||'0,30,60,85,90,120,180').split(',').map(Number), cls=q.get('k')||'gross';
 var w=document.getElementById('w'); w.className=cls; w.style.display='flex'; w.style.flexWrap='wrap'; w.style.gap='20px';
 window.fertig=Promise.all(winkel.map(function(g){var b=document.createElement('div');b.className='box';var m=document.createElement('div');m.className='m';if(q.get('patch')){var im=document.createElement('img');im.src='../../assets/img/logo-mark-vektor.svg';m.appendChild(im);m.style.setProperty('--o',q.get('patch'));}b.appendChild(m);b.appendChild(document.createTextNode(g+'°'));w.appendChild(b);
  return Marke3D.init(m,'../../assets/3d/marke.bin.gz').then(function(x){ if(!x) throw new Error('null'); x.setAngle(g); return 1;});})).then(function(){return 'ok'},function(e){return 'FEHLER '+e.message});

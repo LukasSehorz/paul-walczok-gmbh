@@ -5,7 +5,11 @@
  * wie echt". Vorher war nur der Umriss in die Tiefe gezogen (Bildschichten,
  * pixelig). Jetzt zeichnet WebGL Georgs SOLIDWORKS-Modell (3d-logo.STEP,
  * umgewandelt mit tools/logo-3d/export.py nach assets/3d/marke.bin.gz):
- *   - Koerper hell wie auf dem Patch (#F3F5F8), leicht schattiert,
+ *   - Koerper hell wie auf dem Patch (#F3F5F8), leicht schattiert;
+ *     Flaechen, die sich vom Betrachter wegdrehen, werden blau, und die
+ *     Schmalseiten der Buegelplatte sind immer blau (Lukas, 03.12.: von der
+ *     Seite war die Marke "viel zu weiss" und "so duenn"; die Platte ist
+ *     im Export dafuer auf 10 mm verdickt),
  *   - blaue Linien (#1F4FD8) an echten Kanten, Silhouetten und Tiefensprüngen,
  *     wie die Ansicht "schattiert mit Kanten" in SOLIDWORKS.
  * Drei Durchgaenge: (1) Gruppennummer + Tiefe in eine Textur, (2) Schattierung
@@ -22,6 +26,8 @@
   var LINIE = [0x1F / 255, 0x4F / 255, 0xD8 / 255];
   var HELL = [0xF3 / 255, 0xF5 / 255, 0xF8 / 255];
   var SCHATTEN = [0xC4 / 255, 0xCE / 255, 0xE2 / 255];
+  var BLAU = [0x4A / 255, 0x74 / 255, 0xE6 / 255];    /* weggedrehte Flaechen */
+  var WAND = [0x2B / 255, 0x5B / 255, 0xDF / 255];    /* Schmalseiten der Platte */
 
   /* Die Datei liegt gzip-gepackt. Liefert ein Server sie schon entpackt aus
      (Content-Encoding), fehlt die gzip-Kennung 1f 8b, dann direkt lesen. */
@@ -94,10 +100,10 @@
 
   var VS = [
     '#version 300 es',
-    'layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm; layout(location=2) in float aGrp;',
+    'layout(location=0) in vec3 aPos; layout(location=1) in vec4 aNrm; layout(location=2) in float aGrp;',
     'uniform mat4 uMvp; uniform mat4 uRot;',
-    'out vec3 vN; flat out float vG; out float vZ;',
-    'void main(){ vec4 p = uMvp * vec4(aPos,1.0); gl_Position = p; vN = mat3(uRot) * aNrm; vG = aGrp; vZ = p.z / p.w; }'
+    'out vec3 vN; flat out float vG; out float vZ; out float vP; out float vMz;',
+    'void main(){ vec4 p = uMvp * vec4(aPos,1.0); gl_Position = p; vN = mat3(uRot) * aNrm.xyz; vG = aGrp; vZ = p.z / p.w; vP = aNrm.w; vMz = aNrm.z; }'
   ].join('\n');
 
   /* Durchgang 1: Gruppe (r,g) und Tiefe (b,a) */
@@ -108,14 +114,20 @@
     ' o = vec4(mod(g,256.0)/255.0, floor(g/256.0)/255.0, mod(d,256.0)/255.0, floor(d/256.0)/255.0); }'
   ].join('\n');
 
-  /* Durchgang 2: helle Schattierung */
+  /* Durchgang 2: helle Schattierung; weggedrehte Flaechen und die
+     Schmalseiten der Platte blau */
   var FS_SH = [
     '#version 300 es', 'precision highp float;',
-    'in vec3 vN; flat in float vG; in float vZ; uniform vec3 uHell; uniform vec3 uSchatten; out vec4 o;',
+    'in vec3 vN; flat in float vG; in float vZ; in float vP; in float vMz;',
+    'uniform vec3 uHell; uniform vec3 uSchatten; uniform vec3 uBlau; uniform vec3 uWand; uniform float uWeg; uniform float uWegO; out vec4 o;',
     'void main(){ vec3 n = normalize(vN); if(!gl_FrontFacing) n = -n;',
     ' vec3 l = normalize(vec3(-0.35, 0.5, 0.8));',
     ' float d = clamp(dot(n,l),0.0,1.0); float f = 0.2*smoothstep(-0.2,1.0,n.z) + 0.8*d;',
-    ' o = vec4(mix(uSchatten, uHell, clamp(0.15+0.95*f,0.0,1.0)), 1.0); }'
+    ' vec3 c = mix(uSchatten, uHell, clamp(0.15+0.95*f,0.0,1.0));',
+    ' float weg = 1.0 - smoothstep(0.10, uWegO, abs(n.z));',
+    ' c = mix(c, uBlau, weg * uWeg);',
+    ' if(vP > 0.5 && abs(vMz) < 0.5) c = mix(uWand * 0.80, uWand, d);',
+    ' o = vec4(c, 1.0); }'
   ].join('\n');
 
   var VS_QUAD = '#version 300 es\nlayout(location=0) in vec2 aP; out vec2 vUv; void main(){ vUv = aP*0.5+0.5; gl_Position = vec4(aP,0.0,1.0); }';
@@ -162,7 +174,7 @@
       }
       puffer(m.pos, 0, 3, gl.SHORT, true);
       var nb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, nb); gl.bufferData(gl.ARRAY_BUFFER, m.nrm, gl.STATIC_DRAW);
-      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.BYTE, true, 4, 0);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.BYTE, true, 4, 0);
       puffer(new Float32Array(m.grp), 2, 1, gl.FLOAT, false);
       var ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW);
       var idxTyp = m.gross ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT;
@@ -249,6 +261,10 @@
           if (p === pSh) {
             gl.uniform3fv(gl.getUniformLocation(p, 'uHell'), HELL);
             gl.uniform3fv(gl.getUniformLocation(p, 'uSchatten'), SCHATTEN);
+            gl.uniform3fv(gl.getUniformLocation(p, 'uBlau'), BLAU);
+            gl.uniform3fv(gl.getUniformLocation(p, 'uWand'), WAND);
+            gl.uniform1f(gl.getUniformLocation(p, 'uWeg'), T.weg != null ? T.weg : 0.95);
+            gl.uniform1f(gl.getUniformLocation(p, 'uWegO'), T.wego != null ? T.wego : 0.95);
           }
           gl.drawElements(gl.TRIANGLES, m.nI, idxTyp, 0);
         });
