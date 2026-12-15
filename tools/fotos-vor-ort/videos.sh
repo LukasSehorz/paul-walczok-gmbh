@@ -14,6 +14,10 @@
 #   vo-laser.mp4                       Clip 0219, 14 bis 27,8 s: Mitarbeiter am
 #       Mikroskop, Schweisslicht am Werkstueck, nahtlos geschlossen (13 s).
 #       1280x720, Ziel <= 2,5 MB.
+#       15.12.2026, Kundenwunsch (Word-Dokument vom 10.12.2026) "Zettel in Hose
+#       weg": laser_film.py entfernt den weissen Zettel in der Gesaesstasche in
+#       jedem Bild (lokal, LaMa), danach Ueberblendung und Kodierung wie bisher.
+#       Braucht dafuer die venv mit torch: PYTHON=/pfad/zur/venv/bin/python
 #   vo-laser-poster.jpg                erstes Bild davon.
 #   vo-laser-mitarbeiter.jpg           Standbild aus 0218 bei 9,5 s (Karriere).
 #
@@ -37,8 +41,18 @@ H264=(-c:v libx264 -preset slow -pix_fmt yuv420p -profile:v high -movflags +fast
 # kein Sprung mehr. Rechnung: out(t) = Mischung aus S(L + t) und S(t) fuer
 # t < d, danach S(t); out(L) schliesst an out(0) = S(L) an.
 L=13; D=0.8
-"${FF[@]}" -ss 14 -t $((L + D)) -i "$(src 0219)" -filter_complex \
-  "[0:v]fps=25,scale=1280:-2:flags=lanczos,format=yuv420p,setpts=PTS-STARTPTS,split[a][b];\
+# Quellbilder einmal als YUV (genau die bisherige Skalierung) und als RGB-Bilder
+"${FF[@]}" -ss 14 -t $((L + D)) -i "$(src 0219)" \
+  -vf "fps=25,scale=1280:-2:flags=lanczos,format=yuv420p" -f rawvideo $T/roh.yuv
+mkdir -p $T/roh
+"${FF[@]}" -ss 14 -t $((L + D)) -i "$(src 0219)" -vf \
+  "fps=25,scale=1280:-2:flags=lanczos:in_color_matrix=bt709:out_color_matrix=bt709:in_range=tv:out_range=pc,format=rgb24" \
+  $T/roh/f%04d.png
+# Zettel entfernen (15.12.2026)
+"${PYTHON:-python3}" -W ignore "${0:A:h}/laser_film.py" $T
+"${FF[@]}" -f rawvideo -pix_fmt yuv420p -s 1280x720 -framerate 25 -color_range tv \
+  -colorspace bt709 -color_primaries bt709 -color_trc bt709 -i $T/neu.yuv -filter_complex \
+  "[0:v]setpts=PTS-STARTPTS,split[a][b];\
    [a]trim=start=${L}:end=$((L + D)),setpts=PTS-STARTPTS[ende];\
    [b]trim=start=0:end=${L},setpts=PTS-STARTPTS[haupt];\
    [ende][haupt]xfade=transition=fade:duration=${D}:offset=0,format=yuv420p[v]" \

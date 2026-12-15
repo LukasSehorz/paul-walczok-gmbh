@@ -48,10 +48,16 @@ BILDER = {
     "vo-zugproben":         ("0198", 0.14, 0.00, 0.75, Q43,  1000, 1.00),
     "vo-cad":               ("0177", 0.20, 0.00, 0.75, Q43,  1000, 0.90),   # Buero dunkler als die Halle
     # Laserschweissen, eigener Block
+    # 15.12.2026: Hintergrund aufgeraeumt (Kundenwunsch Word-Dokument vom 10.12.2026),
+    # danach laser_anlage.py laufen lassen (bauen.py allein liefert die alte Fassung)
     "vo-laser-anlage":      ("0204", 0.00, 0.00, 1.00, Q169, 1400, 1.00),
-    "vo-laser-kopf":        ("0206", 0.00, 0.00, 1.00, Q169, 1400, 1.00),
+    # 15.12.2026: neuer Ausschnitt ohne Holzplatte und (fast) ohne Alu-Tritt rechts,
+    # vorher ("0206", 0.00, 0.00, 1.00, ...). Danach laser_kopf.py laufen lassen,
+    # es entfernt den Rest des Tritts (bauen.py allein liefert ihn mit)
+    "vo-laser-kopf":        ("0206", 0.039, 0.060, 0.823, Q169, 1400, 1.00),
     # Unternehmen: Teamfoto gross, alle neun Personen ganz im Bild.
     # Hintergrund unscharf (Wunsch Georg 03.12.2026): danach team_unscharf.py laufen lassen
+    # (seit 15.12.2026 schneidet team_unscharf.py daraus 3:2 zu, 1800 x 1200)
     "vo-team":              ("0117", 0.14, 0.09, 0.76, Q21,  2000, 1.00),
     # Blick in die Halle, Karten 4:3
     "vo-halle-galerie":     ("0182", 0.00, 0.00, 0.75, Q43,  1000, 1.00),
@@ -71,6 +77,9 @@ BILDER = {
     "vo-ref-magnetplatte":  ("0154", 0.00, 0.10, 1.00, Q43,  1000, 1.00),   # hochkant
     "vo-ref-messraum":      ("0168", 0.00, 0.00, 1.00, Q169, 1100, 1.00),
     "vo-ref-messuhr":       ("0171", 0.00, 0.17, 1.00, Q43,  1000, 1.00),   # hochkant
+    # 15.12.2026: vo-ref-messuhr wird auf der Seite nicht mehr gezeigt (Kundenwunsch
+    # Word-Dokument vom 10.12.2026: "Anderes Bild, Teil nicht zu erkennen"),
+    # Ersatz ist vo-ref-messmaschine.jpg aus messmaschine.py
     # Flansch und Taschen-Bauteil: seit 23.11.2026 zeigt die Seite die KI-Fassungen
     # mit blauem Grund (assets/img/ki-ref-*.jpg, tools/ki-bilder/). Diese beiden
     # Ausschnitte sind nur noch die Vorlage dafuer und liegen nicht mehr in assets.

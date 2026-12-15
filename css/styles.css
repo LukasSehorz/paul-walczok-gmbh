@@ -231,7 +231,10 @@ a[href^="mailto:"], a[href^="tel:"] { white-space: nowrap; }
   display: flex; align-items: center; gap: 24px;
 }
 
-.brand { display: flex; align-items: center; gap: 16px; margin-right: auto; }
+/* 15.12.2026, Kundenwunsch (Word-Dokument vom 10.12.2026): "Den Abstand
+   zwischen Schraube und Logo etwas vergroessern". Abstand zwischen Bildmarke
+   und Schriftzug 26 statt 16 px (bis 980 px: 18 statt 12, Handy: 16 statt 10). */
+.brand { display: flex; align-items: center; gap: 26px; margin-right: auto; }
 
 /* Marke und Schriftzug (13.11.2026, Hinweise Homepage-2 des Kunden).
 
@@ -251,7 +254,10 @@ a[href^="mailto:"], a[href^="tel:"] { white-space: nowrap; }
 /* Mit voller Navigation (ab 1260 px) teilen sich Marke, Schriftzug und sechs
    Menuepunkte eine Zeile. Der Schriftzug waechst deshalb mit der Breite:
    41 px bei 1260, 54 px bei 1380, 58 px ab rund 1410 (gemessen, mit 2 px Luft).
-   Darunter (Klappmenue) setzt der Breakpoint eigene Werte. */
+   Darunter (Klappmenue) setzt der Breakpoint eigene Werte.
+   15.12.2026 mit dem groesseren Abstand (26 px) nachgemessen: zwischen 1260
+   und 1410 bleiben neben dem Zeilenabstand von 24 px noch 6 bis 8 px frei,
+   das Menue bleibt einzeilig, kein Ueberlauf. --wm-h deshalb unveraendert. */
 .brand { --wm-h: clamp(40px, calc(11.1vw - 99px), 58px); }
 /* Marke und Schriftzug stehen zusammen im Link: ein Tipp auf den Namen fuehrt
    ebenfalls nach oben. Der Abstand kommt von .brand. */
@@ -904,7 +910,12 @@ img.mark { width: auto; max-width: none; }        /* Unterseiten: ein Bild */
   color: var(--fg);
   text-wrap: balance;
 }
-.refx__txt p:last-child { margin: 0; font-size: 1rem; color: var(--fg-dim); }
+/* 15.12.2026: Die Vereinzelungswalze hat zwei Absaetze (Kundenwunsch
+   Word-Dokument vom 10.12.2026); beide sehen gleich aus, Abstand dazwischen.
+   Ohne Etikett darueber steht die Ueberschrift oben buendig. */
+.refx__txt > p:not(.kicker) { margin: 0 0 1em; font-size: 1rem; color: var(--fg-dim); }
+.refx__txt > p:not(.kicker):last-child { margin-bottom: 0; }
+.refx__txt > h3:first-child { margin-top: 0; }
 
 /* Seit Korrekturrunde 1 vier Teile: am Desktop eine Reihe, ab 760 px 2 x 2. */
 .ref {
@@ -1143,8 +1154,23 @@ img.mark { width: auto; max-width: none; }        /* Unterseiten: ein Bild */
   grid-template-columns: 1.7fr repeat(4, minmax(0, 1fr));
   gap: clamp(28px, 3vw, 56px);
 }
-/* Ruhebild der 3D-Marke, gleiche Kante wie im Kopf */
-.ftr__brand img { width: 124px; height: auto; }   /* Bildmarke 139:90 */
+/* Bildmarke und Schriftzug wie im Kopf (15.12.2026, Kundenwunsch
+   Word-Dokument vom 10.12.2026: "Beim Logo am Ende bitte auch den
+   Firmenschriftzug einfuegen"; vorher stand hier nur die Marke, 124 px breit).
+   Gleiches Verhaeltnis wie in der Kopfzeile: Marke 1,25-mal so hoch wie der
+   Schriftzug, Abstand rund 0,45 Schriftzughoehen (Kopf: 26 px bei 58 px).
+   Die Spalten teilen sich im Verhaeltnis der Breiten (Marke 1,9306 und
+   Schriftzug 5,5397 Schriftzughoehen), der Abstand steht in Prozent: so
+   skaliert alles gemeinsam mit der Spalte und laeuft am Handy nicht ueber.
+   Hoechstens 440 px breit (Schriftzug dann rund 54 px hoch). */
+.ftr__logo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9306fr) minmax(0, 5.5397fr);
+  column-gap: 5.6%;
+  align-items: center;
+  width: 100%; max-width: 440px;
+}
+.ftr__logo img { display: block; width: 100%; height: auto; }
 .ftr__claim { margin: 20px 0 0; max-width: 34ch; font-size: .95rem; color: var(--muted); }
 .ftr h2 { margin: 0 0 12px; }
 .ftr li, .ftr address { font-size: .94rem; line-height: 1.85; color: var(--fg-dim); }
@@ -1282,7 +1308,7 @@ img.mark { width: auto; max-width: none; }        /* Unterseiten: ein Bild */
 @media (max-width: 980px) {
   :root { --hh: 84px; }
   .brand { --wm-h: 44px; }                    /* Marke 55 px in 84-px-Kopfzeile */
-  .brand { gap: 12px; }
+  .brand { gap: 18px; }                       /* 15.12.2026: 18 statt 12 px */
 
   /* Kontakt einspaltig: das Formular kommt direkt nach dem Kopf, Foto und
      Kontaktdaten danach. Sonst lag das Formular nach "Anfrage" ganz unter dem
@@ -1356,13 +1382,17 @@ img.mark { width: auto; max-width: none; }        /* Unterseiten: ein Bild */
 }
 
 @media (max-width: 460px) {
-  /* Die Hoehe des Schriftzugs waechst mit der Breite: 27 px bei 320, 37 px
-     bei 390, 40 px ab 412. Marke + Schriftzug sind zusammen 7,5 x --wm-h + 10
-     breit; daneben brauchen Burger und Raender 100 px. Eine feste Hoehe liess
-     bei 320 den Burger schrumpfen und bei 390 rechts Platz ungenutzt. */
+  /* Die Hoehe des Schriftzugs waechst mit der Breite. Marke + Schriftzug sind
+     zusammen 7,47 x --wm-h + Abstand breit; daneben brauchen Burger und Raender
+     100 px. Eine feste Hoehe liess bei 320 den Burger schrumpfen und bei 390
+     rechts Platz ungenutzt.
+     15.12.2026 (Kundenwunsch Word-Dokument vom 10.12.2026, groesserer Abstand
+     zwischen Schraube und Schriftzug): Abstand 16 statt 10 px. Damit es weiter
+     passt, rechnet sich die Hoehe aus dem Rest: (Breite - 116 px) / 7,6, das
+     sind 27 px bei 320, 36 px bei 390, 39 px bei 412, hoechstens 40 px. */
   .hdr__in { gap: 12px; }
-  .brand { gap: 10px; }
-  .brand { --wm-h: clamp(24px, calc(13.3vw - 15px), 40px); }
+  .brand { gap: 16px; }
+  .brand { --wm-h: clamp(24px, calc((100vw - 116px) / 7.6), 40px); }
   /* Die Referenzen bleiben auch auf dem Handy zweispaltig. Einspaltig waren
      sechs quadratische Kacheln allein gut 2000 px lang. */
   .ref__i figcaption { padding-top: 8px; font-size: 13px; }
@@ -1406,11 +1436,19 @@ img.mark { width: auto; max-width: none; }        /* Unterseiten: ein Bild */
 
 /* --- Unternehmen ---------------------------------------------------------- */
 /* 19.11.2026: Das echte Gruppenfoto (neun Personen, quer) steht gross ueber
-   die ganze Inhaltsbreite, im Format 2:1, damit niemand angeschnitten ist und
-   die Gesichter erkennbar sind. Darunter zwei Spalten: links Leitsatz und
+   die Inhaltsbreite, damit niemand angeschnitten ist und die Gesichter
+   erkennbar sind (bis 15.12.2026 im Format 2:1, seitdem 3:2, siehe unten). Darunter zwei Spalten: links Leitsatz und
    Zitat, rechts die Chronik. Vorher stand links ein Hochformat (klebend). */
+/* 15.12.2026, Kundenwunsch (Word-Dokument vom 10.12.2026): "Das Gruppenfoto
+   rechts und links verkleinern". Neues Bild 3:2 (1800 x 1200, links und rechts
+   beschnitten). Am Desktop hoechstens 1040 px breit und mittig, sonst waere es
+   ueber die volle Breite fast 900 px hoch; darunter volle Breite. Die
+   Unterschrift steht in der Figur und damit buendig zur linken Bildkante. */
 .team { margin: 0 0 clamp(48px, 5vw, 80px); }
-.team .frame { aspect-ratio: 2 / 1; }
+.team .frame { aspect-ratio: 3 / 2; }
+@media (min-width: 981px) {
+  .team { max-width: 1040px; margin-inline: auto; }
+}
 .ceo {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
@@ -1527,10 +1565,11 @@ img.mark { width: auto; max-width: none; }        /* Unterseiten: ein Bild */
 @media (min-width: 761px) and (max-width: 980px) {
   .car__img .frame { aspect-ratio: 16 / 9; }
 }
-/* Teamfoto am Handy hoeher (4:3): die Gruppe steht in der Bildmitte und
-   bleibt ganz, die Gesichter werden groesser. */
+/* Teamfoto am Handy: bis 15.12.2026 hoeher (4:3) als am Desktop (2:1). Seit
+   das Bild selbst 3:2 ist (Kundenwunsch Word-Dokument vom 10.12.2026), steht
+   es ueberall ganz in 3:2, ohne Zuschnitt. */
 @media (max-width: 760px) {
-  .team .frame { aspect-ratio: 4 / 3; }
+  .team .frame { aspect-ratio: 3 / 2; }
 }
 @media (max-width: 560px) {
   .car__ben { grid-template-columns: minmax(0, 1fr); }

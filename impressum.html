@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
 
 <link rel="stylesheet" href="fonts/fonts.css?v=20261009">
-<link rel="stylesheet" href="css/styles.css?v=20261203">
+<link rel="stylesheet" href="css/styles.css?v=20261215">
 <link rel="stylesheet" href="css/legal.css?v=20261009">
 </head>
 
@@ -143,9 +143,16 @@
 
     <div class="ftr__grid">
       <div class="ftr__brand">
-        <img src="assets/img/logo-mark-vektor.svg?v=20261113c" width="139" height="90" loading="lazy" decoding="async"
-             alt="Bildmarke der Paul Walczok GmbH">
-        <p class="ftr__claim">Präzision ist unsere Leidenschaft. Unser Ansporn ist es, jeden Tag aufs Neue das beste Teil zu fertigen. Seit 1984 in Essenbach.</p>
+        <!-- 15.12.2026, Kundenwunsch (Word-Dokument vom 10.12.2026): "Beim Logo
+             am Ende bitte auch den Firmenschriftzug einfuegen". Bildmarke und
+             Schriftzug stehen wie in der Kopfzeile nebeneinander (Groessen-
+             verhaeltnis und Abstand gleich, css/styles.css .ftr__logo). Beide
+             Bilder sind alt="", das umschliessende Element traegt den Namen. -->
+        <div class="ftr__logo" role="img" aria-label="Paul Walczok GmbH">
+          <img src="assets/img/logo-mark-vektor.svg?v=20261113c" width="139" height="90" loading="lazy" decoding="async" alt="">
+          <img src="assets/img/logo-wordmark-dunkel.webp" width="1047" height="189" loading="lazy" decoding="async" alt="">
+        </div>
+        <p class="ftr__claim">Präzision ist unsere Leidenschaft. Unser Ansporn ist es, jeden Tag aufs Neue das beste Teil zu fertigen. Seit 1995 in Essenbach.</p>
       </div>
       <div>
         <h2>Adresse</h2>
