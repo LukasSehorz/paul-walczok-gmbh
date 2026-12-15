@@ -27,6 +27,10 @@ Schritte:
      der Spur ausgerichtet.
   3b. Tritt entfernen (laser_tritt.py): Wand verfolgen, eine saubere
      Wandflaeche mit der Kamera mitfuehren, Mitarbeiter und Stuhl schuetzen.
+  3c. Werkbank, Koffer und Rollbretter rechts hinter dem Stuhl entfernen
+     (laser_werkbank.py, Wunsch Lukas 15.12.2026 abends): saubere Vorlage aus
+     einem mit Nano Banana 3 aufgeraeumten Standbild, mit der Kamera
+     mitgefuehrt; die Rueckenlehne wird je Bild mit SAM (lokal) geschuetzt.
   4. Nur die Aenderung (RGB-Differenz, nach BT.709 umgerechnet) in die
      YUV-Bilder einsetzen.
 Die Schleifen-Ueberblendung und das Kodieren macht danach videos.sh wie bisher.
@@ -42,6 +46,7 @@ from scipy import ndimage
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lama  # noqa: E402
 import laser_tritt  # noqa: E402
+import laser_werkbank  # noqa: E402
 
 A = sys.argv[1]
 ROH = os.path.join(A, "roh")
@@ -166,6 +171,10 @@ print("geglaettet", flush=True)
 OHNE = os.path.join(A, "ohne_tritt")
 laser_tritt.entfernen(GLATT, OHNE, os.path.join(A, "tritt"))
 
+# 3c. Werkbank, Koffer und Rollbretter rechts hinter dem Stuhl entfernen
+SAUBER = os.path.join(A, "ohne_werkbank")
+laser_werkbank.entfernen(OHNE, SAUBER, os.path.join(A, "werkbank"))
+
 # 4. nur die Aenderung ins YUV einsetzen (BT.709, begrenzter Bereich)
 FS = W * H * 3 // 2
 M = np.array([[0.2126, 0.7152, 0.0722],
@@ -177,7 +186,7 @@ with open(os.path.join(A, "roh.yuv"), "rb") as fi, open(os.path.join(A, "neu.yuv
         f = np.frombuffer(fi.read(FS), np.uint8).astype(np.float32).copy()
         Y = f[:W * H].reshape(H, W); U = f[W * H:W * H * 5 // 4].reshape(H // 2, W // 2)
         V = f[W * H * 5 // 4:].reshape(H // 2, W // 2)
-        d = lade(OHNE, i) - lade(ROH, i)
+        d = lade(SAUBER, i) - lade(ROH, i)
         if np.abs(d).max() > 0:
             Y += (d @ M[0]) * SY
             U += ((d @ M[1]) * SC).reshape(H // 2, 2, W // 2, 2).mean((1, 3))

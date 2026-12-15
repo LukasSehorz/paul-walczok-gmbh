@@ -21,6 +21,9 @@
 #       15.12.2026 nachmittags, zweiter Wunsch: auch der an die Wand gelehnte
 #       Alu-Tritt hinter dem Mitarbeiter ist weg (laser_tritt.py, von
 #       laser_film.py im selben Lauf aufgerufen; braucht zusaetzlich opencv).
+#       15.12.2026 abends: auch Werkbank, Koffer und Rollbretter rechts hinter
+#       dem Stuhl sind weg (laser_werkbank.py, ebenfalls aus laser_film.py;
+#       braucht zusaetzlich rembg mit dem SAM-Modell, Laufzeit rund 40 Minuten).
 #       Nur Laserfilm + Poster neu bauen (ohne vo-laser-mitarbeiter.jpg):
 #       die Zeilen bis "Poster" einzeln ausfuehren.
 #   vo-laser-poster.jpg                erstes Bild davon.
