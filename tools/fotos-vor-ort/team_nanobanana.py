@@ -41,9 +41,14 @@ import bauen  # noqa: E402
 import kie_bild  # noqa: E402
 
 ZIEL_W, ZIEL_H = 1620, 1200          # 27:20
-SOCKEL = 0.45                        # Unschaerfe direkt an den Personen (Anteil der vollen)
-VOLL_AB = 0.11                       # volle Unschaerfe ab diesem Abstand zu den Personen (Anteil der Bildbreite)
-RAND_AB = 0.18                       # zusaetzlicher Anstieg zu den Bildraendern hin (Anteil der Kantenlaenge)
+# 15.12.2026 nachmittags (Lukas: "einen Ticken zu stark", soll realistisch
+# bleiben; an den Personen nur leicht, nach aussen staerker; Boden nicht
+# unscharf; es geht um links, rechts und oben):
+STAERKE = float(os.environ.get("STAERKE", "0.7"))   # groesste Unschaerfe, 1.0 = wie team_unscharf.py
+SOCKEL = float(os.environ.get("SOCKEL", "0.18"))    # Unschaerfe direkt an den Personen (Anteil der groessten)
+VOLL_AB = 0.30                       # groesste Unschaerfe erst ab diesem Abstand zu den Personen (Anteil der Bildbreite)
+RAND_AB = 0.30                       # Anstieg zum linken, rechten und oberen Rand (Anteil der Kantenlaenge)
+BODEN_VON, BODEN_BIS = 0.56, 0.70    # Boden: ab hier (Anteil der Bildhoehe) laeuft die Unschaerfe an den Personen aus
 STUFEN = 12
 KI_ORDNER = os.path.join(bauen.WURZEL, "Bilder & Videos", "ki")
 KI_ROH = os.path.join(KI_ORDNER, "0117_team_nanobanana3.png")
@@ -128,7 +133,7 @@ print("Ausrichtung KI-Bild: dx", dx, "dy", dy, flush=True)
 
 # 3c. Hintergrund aus dem KI-Bild, ohne Personen weiter weichzeichnen
 frei = (~ndimage.binary_dilation(hart, iterations=max(2, int(W * 0.003)))).astype(np.float32)
-radius = W0 * wanteil * 0.011        # groesste Unschaerfe wie bisher
+radius = W0 * wanteil * 0.011 * STAERKE
 
 
 def weich_ohne_personen(sig):
@@ -146,9 +151,15 @@ abst = ndimage.distance_transform_edt(~hart)
 x = np.clip(abst / (W * VOLL_AB), 0, 1)
 t_pers = SOCKEL + (1 - SOCKEL) * x * x * (3 - 2 * x)
 ys, xs = np.mgrid[0:H, 0:W].astype(np.float32)
-zum_rand = np.minimum.reduce([xs, W - 1 - xs, ys, H - 1 - ys]) / np.array([W, H]).min()
+# Boden, auf dem die Personen stehen, bleibt scharf: unterhalb BODEN_VON laeuft
+# der Anteil "Abstand zu den Personen" weich aus.
+b = np.clip((ys / H - BODEN_VON) / (BODEN_BIS - BODEN_VON), 0, 1)
+boden = b * b * (3 - 2 * b)
+t_pers = t_pers * (1 - boden)
+# Zum linken, rechten und oberen Rand hin staerker (nicht zum unteren)
+zum_rand = np.minimum.reduce([xs / W, (W - 1 - xs) / W, ys / H])
 r = np.clip(1 - zum_rand / RAND_AB, 0, 1)
-t = np.maximum(t_pers, SOCKEL + (1 - SOCKEL) * r * r * (3 - 2 * r))
+t = np.maximum(t_pers, r * r * (3 - 2 * r))
 
 stufen_t = np.linspace(0, 1, STUFEN)
 bg = np.zeros_like(k)
