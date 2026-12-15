@@ -18,7 +18,8 @@ cleanen". Seit 15.12.2026 wird der braune Karton am unteren Bildrand entfernt:
   2. den Boden dahinter ergaenzt LaMa (lokal, siehe lama.py).
 Alles andere bleibt Pixel fuer Pixel das Original (Mann, Maschine, blaue
 Walczok-Kiste, Tisch). Den Tisch links aufzuraeumen (lose Blechteile, gruene
-Kiste) wurde versucht, sah aber nicht natuerlich aus und unterbleibt.
+Kiste) mit LaMa sah nicht natuerlich aus; seit 15.12.2026 raeumt
+karriere_aufraeumen.py (Nano Banana 3) danach den Arbeitsplatz auf.
 
 Sonst wie in bauen.py: nur zuschneiden und verkleinern, kein Filter, keine
 Farbaenderung. Ziel 1200 x 900 (4:3 wie der Rahmen auf der Seite).
