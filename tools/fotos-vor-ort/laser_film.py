@@ -1,4 +1,4 @@
-"""Laserfilm: weissen Zettel in der Gesaesstasche entfernen, 15.12.2026.
+"""Laserfilm: Zettel in der Gesaesstasche und Alu-Tritt an der Wand entfernen, 15.12.2026.
 
 Kundenwunsch (Word-Dokument vom 10.12.2026): "Zettel in Hose weg" (weisser
 Zettel in der Gesaesstasche des Mitarbeiters am Mikroskop, vo-laser.mp4).
@@ -9,8 +9,14 @@ Eingang (Arbeitsordner A, ausserhalb von OneDrive):
                  skaliert (fps 25, 1280 x 720, yuv420p), 346 Bilder
   A/roh/fNNNN.png  dieselben Bilder als RGB (nur zum Finden und Fuellen)
 Ausgang:
-  A/neu.yuv      wie roh.yuv, nur im Bereich des Zettels veraendert
+  A/neu.yuv      wie roh.yuv, nur im Bereich von Zettel und Tritt veraendert
                  (jedes andere Pixel bleibt Bit fuer Bit gleich)
+
+15.12.2026 nachmittags, zweiter Kundenwunsch: der an die Wand gelehnte
+Alu-Tritt rechts oben hinter dem Mitarbeiter soll weg (wie auf dem Standfoto
+der Anlage, laser_anlage.py). Das macht laser_tritt.py als Schritt 3b auf den
+Bildern ohne Zettel; beides laeuft in einem Lauf vom Original aus, der Film wird
+also nur einmal kodiert.
 
 Schritte:
   1. Zettel finden: heller, farbloser Fleck auf dunklem Grund, von Bild zu
@@ -19,12 +25,14 @@ Schritte:
   3. Gegen Flackern: die Fuellung jedes Bildes ist der gewichtete Mittelwert
      der Fuellungen der Nachbarbilder (+-4 Bilder, Gauss 2 Bilder), entlang
      der Spur ausgerichtet.
+  3b. Tritt entfernen (laser_tritt.py): Wand verfolgen, eine saubere
+     Wandflaeche mit der Kamera mitfuehren, Mitarbeiter und Stuhl schuetzen.
   4. Nur die Aenderung (RGB-Differenz, nach BT.709 umgerechnet) in die
      YUV-Bilder einsetzen.
 Die Schleifen-Ueberblendung und das Kodieren macht danach videos.sh wie bisher.
 
 Aufruf:  python tools/fotos-vor-ort/laser_film.py <Arbeitsordner>
-Braucht: torch, numpy, scipy, pillow (venv), LaMa-Modell siehe lama.py.
+Braucht: torch, numpy, scipy, pillow, opencv-python (venv), LaMa-Modell siehe lama.py.
 """
 import glob, json, os, sys
 import numpy as np
@@ -33,6 +41,7 @@ from scipy import ndimage
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lama  # noqa: E402
+import laser_tritt  # noqa: E402
 
 A = sys.argv[1]
 ROH = os.path.join(A, "roh")
@@ -153,6 +162,10 @@ for i in range(N):
             del cache[k]
 print("geglaettet", flush=True)
 
+# 3b. Alu-Tritt an der Wand entfernen
+OHNE = os.path.join(A, "ohne_tritt")
+laser_tritt.entfernen(GLATT, OHNE, os.path.join(A, "tritt"))
+
 # 4. nur die Aenderung ins YUV einsetzen (BT.709, begrenzter Bereich)
 FS = W * H * 3 // 2
 M = np.array([[0.2126, 0.7152, 0.0722],
@@ -164,7 +177,7 @@ with open(os.path.join(A, "roh.yuv"), "rb") as fi, open(os.path.join(A, "neu.yuv
         f = np.frombuffer(fi.read(FS), np.uint8).astype(np.float32).copy()
         Y = f[:W * H].reshape(H, W); U = f[W * H:W * H * 5 // 4].reshape(H // 2, W // 2)
         V = f[W * H * 5 // 4:].reshape(H // 2, W // 2)
-        d = lade(GLATT, i) - lade(ROH, i)
+        d = lade(OHNE, i) - lade(ROH, i)
         if np.abs(d).max() > 0:
             Y += (d @ M[0]) * SY
             U += ((d @ M[1]) * SC).reshape(H // 2, 2, W // 2, 2).mean((1, 3))

@@ -18,6 +18,11 @@
 #       weg": laser_film.py entfernt den weissen Zettel in der Gesaesstasche in
 #       jedem Bild (lokal, LaMa), danach Ueberblendung und Kodierung wie bisher.
 #       Braucht dafuer die venv mit torch: PYTHON=/pfad/zur/venv/bin/python
+#       15.12.2026 nachmittags, zweiter Wunsch: auch der an die Wand gelehnte
+#       Alu-Tritt hinter dem Mitarbeiter ist weg (laser_tritt.py, von
+#       laser_film.py im selben Lauf aufgerufen; braucht zusaetzlich opencv).
+#       Nur Laserfilm + Poster neu bauen (ohne vo-laser-mitarbeiter.jpg):
+#       die Zeilen bis "Poster" einzeln ausfuehren.
 #   vo-laser-poster.jpg                erstes Bild davon.
 #   vo-laser-mitarbeiter.jpg           Standbild aus 0218 bei 9,5 s (Karriere).
 #
@@ -48,7 +53,7 @@ mkdir -p $T/roh
 "${FF[@]}" -ss 14 -t $((L + D)) -i "$(src 0219)" -vf \
   "fps=25,scale=1280:-2:flags=lanczos:in_color_matrix=bt709:out_color_matrix=bt709:in_range=tv:out_range=pc,format=rgb24" \
   $T/roh/f%04d.png
-# Zettel entfernen (15.12.2026)
+# Zettel und Alu-Tritt entfernen (15.12.2026)
 "${PYTHON:-python3}" -W ignore "${0:A:h}/laser_film.py" $T
 "${FF[@]}" -f rawvideo -pix_fmt yuv420p -s 1280x720 -framerate 25 -color_range tv \
   -colorspace bt709 -color_primaries bt709 -color_trc bt709 -i $T/neu.yuv -filter_complex \
