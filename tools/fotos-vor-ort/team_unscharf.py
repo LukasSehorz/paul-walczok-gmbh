@@ -1,5 +1,7 @@
 """Teamfoto mit unscharfem Hintergrund (03.12.2026, neu 15.12.2026).
 
+abgeloest am 21.12.2026 durch team_oval.py
+
 Kundenwunsch (Georg Fleischmann, 03.12.2026): "Den Hintergrund beim
 Gruppenfoto wollten wir evtl. ins Unscharfe verlaufen lassen."
 Kundenwunsch (Word-Dokument vom 10.12.2026): "Das Gruppenfoto rechts und links

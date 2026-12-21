@@ -95,12 +95,13 @@
              03.12.2026 (Georg: "wie eine Messschraube, die Formen wie echt"):
              Beim Scrollen dreht sich sein SOLIDWORKS-Modell als echtes 3D
              (js/marke3d.js, Modell assets/3d/marke.bin.gz aus
-             tools/logo-3d/export.py). Im HTML steht die ganze Marke als ein
-             Bild: Rueckfall ohne JavaScript, ohne WebGL2 und bei reduzierter
-             Bewegung. Aufbau und Gruende: css/styles.css, "Marke und
-             Schriftzug". -->
+             tools/logo-3d/export.py; seit 21.12.2026, Kundenwunsch (Word-
+             Dokument vom 16.12.2026), Buegelplatte 5 statt 10 mm dick).
+             Im HTML steht die ganze Marke als ein Bild: Rueckfall ohne
+             JavaScript, ohne WebGL2 und bei reduzierter Bewegung. Aufbau und
+             Gruende: css/styles.css, "Marke und Schriftzug". -->
         <span class="mark" id="mark" aria-hidden="true"
-              data-modell="assets/3d/marke.bin.gz?v=20261203b">
+              data-modell="assets/3d/marke.bin.gz?v=20261221b">
           <img class="mark__flach" src="assets/img/logo-mark-vektor.svg?v=20261113c" width="139" height="90" alt="" decoding="async">
         </span>
         <!-- Rechts neben der Marke der Original-Schriftzug aus der CI des Kunden
@@ -462,9 +463,12 @@
       </li>
       <li class="adv__i rv">
         <span class="adv__rule" aria-hidden="true"></span>
-        <h3>Wir bleiben dran, bis es passt</h3>
+        <h3>Die optimale Lösung</h3>
         <!-- 15.12.2026, Kundenwunsch (Word-Dokument vom 10.12.2026): "hoert sich
-             negativ an, bitte positive Formulierung". Inhalt gleich, positiv gefasst. -->
+             negativ an, bitte positive Formulierung". Inhalt gleich, positiv gefasst.
+             21.12.2026, Kundenwunsch (Word-Dokument vom 16.12.2026): Ueberschrift
+             "Die optimale Loesung" statt "Wir bleiben dran, bis es passt", Absatz
+             unveraendert. -->
         <p>Unser Haus verlassen nur Teile, die funktionieren. Wir stimmen uns eng mit Ihnen ab und passen Konstruktion und Fertigung so lange an, bis das Ergebnis stimmt. Auch nach der Lieferung bleiben wir Ihr Ansprechpartner.</p>
       </li>
       <li class="adv__i rv">
@@ -539,9 +543,10 @@
          den Personen, zu allen Raendern zunehmend; links und rechts schmaler
          (27:20, 1620 x 1200). Personen 1:1 aus dem Original, siehe
          tools/fotos-vor-ort/team_nanobanana.py. -->
+    <!-- 21.12.2026, Kundenwunsch (Word-Dokument vom 16.12.2026): Uebergang von scharf zu unscharf war zu abrupt, um die Personen waren Konturen zu sehen. Jetzt keine Personenmaske mehr: schwache Unschaerfe, die oval um die Gruppe herum weich nach aussen zunimmt. Siehe tools/fotos-vor-ort/team_oval.py. -->
     <figure class="team rv">
       <div class="frame">
-        <img src="assets/img/vo-team.jpg?v=20261215c" width="1620" height="1200" loading="lazy" decoding="async"
+        <img src="assets/img/vo-team.jpg?v=20261221a" width="1620" height="1200" loading="lazy" decoding="async"
              alt="Gruppenfoto des Teams der Paul Walczok GmbH in der Fertigungshalle in Essenbach, mit zwei Kindern">
       </div>
       <figcaption>Unser Team in Essenbach</figcaption>
@@ -559,7 +564,9 @@
                erste Satz steht hell (.ceo__qLead), der Rest grau. -->
           <p><span class="ceo__qLead"><span class="ceo__qm">„</span>Jedes Teil, das unser Haus verlässt, geht vorher über meinen Tisch.</span> Nicht aus Misstrauen gegenüber meinen Leuten, sondern weil ich dem Kunden gegenüber dafür geradestehe. Wir sind mehr als ein Lohnfertiger für die schnelle Serie. Wenn eine Anforderung vom Standard abweicht, ist das für uns kein Hindernis, sondern der Grund, warum man zu uns kommt.“</p>
           <!-- Der fruehere Schlusssatz "Und wir bleiben dran, bis das Teil passt."
-               wiederholte den Vorteil "Wir bleiben dran, bis es passt". -->
+               wiederholte den Vorteil "Wir bleiben dran, bis es passt" (seit
+               21.12.2026, Kundenwunsch (Word-Dokument vom 16.12.2026), heisst
+               dieser Vorteil "Die optimale Loesung"). -->
           <footer>
             <b>Georg Fleischmann</b>
             <span>Geschäftsführer, führt den Betrieb seit&nbsp;2023</span>
@@ -1276,7 +1283,9 @@
         </div>
         <div>
           <h3>Adresse</h3>
-          <address>Ahrainer Str. 12, <span class="nb">84051 Essenbach</span></address>
+          <!-- 21.12.2026, Kundenwunsch (Word-Dokument vom 16.12.2026): "Komma weg".
+               Strasse und Ort als zwei feste Zeilen wie in der Fusszeile. -->
+          <address>Ahrainer Str. 12<br><span class="nb">84051 Essenbach</span></address>
           <h3>Geschäftszeiten</h3>
           <!-- Zwei Zeilen wie in der Fusszeile: sonst stand "Freitag" am
                Zeilenende und seine Uhrzeit allein darunter -->
@@ -1356,7 +1365,8 @@
         <!-- 15.12.2026, Kundenwunsch (Word-Dokument vom 10.12.2026): "Begriff
              Fussschalter weg (hat keinen Fussschalter)". Satz im Absatz und
              Listenpunkt sind gestrichen. -->
-        <p>Die Platte trägt ein durchgehendes Raster aus Gewindebohrungen, darunter sitzen zwei Hubsäulen. Über das Bedienpanel fährt der Tisch auf Arbeitshöhe, die eingestellte Höhe steht in Zentimetern im Display und lässt sich auf vier Tasten ablegen. Der Tisch steht bei uns an der Laserschweißanlage.</p>
+        <!-- 21.12.2026, Kundenwunsch (Word-Dokument vom 16.12.2026): "Arbeitsplatte hat" statt "Platte traegt". -->
+        <p>Die Arbeitsplatte hat ein durchgehendes Raster aus Gewindebohrungen, darunter sitzen zwei Hubsäulen. Über das Bedienpanel fährt der Tisch auf Arbeitshöhe, die eingestellte Höhe steht in Zentimetern im Display und lässt sich auf vier Tasten ablegen. Der Tisch steht bei uns an der Laserschweißanlage.</p>
         <!-- Die frueher eigene Unterspalte "Im Einsatz" trug einen einzigen Punkt
              und steht jetzt im Absatz darueber. -->
         <div class="own__sub">
@@ -1607,7 +1617,7 @@
 <script src="js/vendor/ScrollTrigger.min.js"></script>
 <script src="js/vendor/SplitText.min.js"></script>
 <script src="js/vendor/lenis.min.js"></script>
-<script src="js/marke3d.js?v=20261215"></script>
+<script src="js/marke3d.js?v=20261221a"></script>
 <script src="js/main.js?v=20261203"></script>
 </body>
 </html>

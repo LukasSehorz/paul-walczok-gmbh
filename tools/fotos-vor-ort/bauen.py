@@ -56,8 +56,10 @@ BILDER = {
     # es entfernt den Rest des Tritts (bauen.py allein liefert ihn mit)
     "vo-laser-kopf":        ("0206", 0.039, 0.060, 0.823, Q169, 1400, 1.00),
     # Unternehmen: Teamfoto gross, alle neun Personen ganz im Bild.
-    # Hintergrund unscharf (Wunsch Georg 03.12.2026): danach team_unscharf.py laufen lassen
-    # (seit 15.12.2026 schneidet team_unscharf.py daraus 3:2 zu, 1800 x 1200)
+    # Hintergrund unscharf (Wunsch Georg 03.12.2026). Seit 21.12.2026: danach
+    # team_oval.py laufen lassen (sanfte, ovale Unschaerfe, 27:20, 1620 x 1200;
+    # SCHARF=1 liefert denselben Ausschnitt ganz scharf). bauen.py allein schreibt
+    # die scharfe 2:1-Fassung. team_unscharf.py und team_nanobanana.py sind abgeloest.
     "vo-team":              ("0117", 0.14, 0.09, 0.76, Q21,  2000, 1.00),
     # Blick in die Halle, Karten 4:3
     "vo-halle-galerie":     ("0182", 0.00, 0.00, 0.75, Q43,  1000, 1.00),

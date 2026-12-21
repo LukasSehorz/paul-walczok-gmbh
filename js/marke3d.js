@@ -9,7 +9,10 @@
  *     Flaechen, die sich vom Betrachter wegdrehen, werden blau, und die
  *     Schmalseiten der Buegelplatte sind immer blau (Lukas, 03.12.: von der
  *     Seite war die Marke "viel zu weiss" und "so duenn"; die Platte ist
- *     im Export dafuer auf 10 mm verdickt),
+ *     im Export dafuer verdickt, bis 21.12.2026 auf 10 mm; 21.12.2026,
+ *     Kundenwunsch (Word-Dokument vom 16.12.2026): "nur halb so stark wie
+ *     jetzt", also 5 mm; Georg zeigt die Marke von der Seite; die Platte
+ *     wird dafuer verschoben statt gestreckt, die Kantenrundung bleibt rund),
  *   - blaue Linien (#1F4FD8) an echten Kanten, Silhouetten und Tiefenspruengen,
  *     wie die Ansicht "schattiert mit Kanten" in SOLIDWORKS.
  *
@@ -82,7 +85,9 @@
   /* Den Bolzen finden (15.12.2026): Das Modell besteht aus zusammenhaengenden
      Teilen (Bolzen, Platte, zwei Spindelseiten, Kleinteile). Der Bolzen ist
      das Teil, das mehr als 10 mm vor/hinter der Mittelebene liegt (er ist
-     44 mm dick, alles andere hoechstens 11 mm). Seine Knoten bekommen im
+     44 mm dick, alles andere hoechstens 11 mm: die Spindeln; die Platte ist
+     seit 21.12.2026 nur noch 5 mm dick, Kundenwunsch (Word-Dokument vom
+     16.12.2026)). Seine Knoten bekommen im
      4. Normalenwert -127 (Platte = 127, sonst 0); der Schattierer fuellt
      dort die Schattenseiten blau. Zusammenhang ueber gleiche Lage der Knoten
      (Flaechen teilen im Export keine Knoten). */

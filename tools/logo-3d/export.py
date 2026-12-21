@@ -19,22 +19,33 @@ Format (little endian):
 Die Platte des Buegels ist in Georgs Modell 3 mm dick. Von der Seite war sie
 damit nur ein Strich (Lukas, 03.12.2026: "so duenn, wenn man es dreht"). Sie
 wird hier auf PLATTE_MM verdickt; die Frontansicht bleibt unveraendert.
-Aufruf: python export.py [deflection]
+21.12.2026, Kundenwunsch (Word-Dokument vom 16.12.2026): Buegel "nur halb so
+stark wie jetzt", also 5 statt 10 mm. Seitdem wird die Platte nicht mehr in z
+gestreckt (das machte die Kantenrundung zur Ellipse, am Innenbogen entstanden
+helle Streifchen), sondern Vorder- und Rueckseite werden je um
+PLATTE_MM/2 - 1,5 mm nach aussen geschoben: die Rundung bleibt wie bei Georg.
+Aufruf ohne Parameter erzeugt das ausgelieferte Netz (21002 Knoten,
+27218 Dreiecke):  python export.py
+danach  gzip -9 -n -c ../../assets/3d/marke.bin > ../../assets/3d/marke.bin.gz
+und marke.bin loeschen (im Repo liegt nur die .gz).
+Optional: python export.py [deflection], Umgebung ANG, PLATTE, LOGO_STEP.
 """
 import os, sys, struct
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'logo-sprite'))
 import mesh
 
-defl = float(sys.argv[1]) if len(sys.argv) > 1 else 0.15
-V, F, FID = mesh.load_mesh(deflection=defl, angular=float(os.environ.get("ANG","0.2")), face_ids=True)
+# Standard 0.4 / 0.35 = Werte des ausgelieferten Netzes (bis 21.12.2026
+# standen hier 0.15 / 0.2, die das ausgelieferte Netz nicht ergaben)
+defl = float(sys.argv[1]) if len(sys.argv) > 1 else 0.4
+V, F, FID = mesh.load_mesh(deflection=defl, angular=float(os.environ.get("ANG", "0.35")), face_ids=True)
 nfaces = int(FID.max()) + 1
 
 # --- Platte des Buegels finden und verdicken --------------------------------
 # Das Modell besteht aus zwei Koerpern: Bolzen (z bis +-22) und Buegel mit
 # Spindeln (z bis +-5,5). Platte = alle Flaechen des Buegels, die ganz in
 # |z| <= 1,5 liegen.
-PLATTE_MM = float(os.environ.get("PLATTE", "10"))
+PLATTE_MM = float(os.environ.get("PLATTE", "5"))   # bis 21.12.2026: 10
 _q = np.round(V / 1e-3).astype(np.int64)
 _, _inv = np.unique(_q, axis=0, return_inverse=True)
 _par = np.arange(_inv.max() + 1)
@@ -63,7 +74,11 @@ platte_f = fb & (fz <= 1.5 + 1e-4)
 platte_v = np.zeros(len(V), dtype=bool)
 platte_v[F[platte_f[FID]].ravel()] = True
 V = V.copy()
-V[platte_v, 2] *= PLATTE_MM / 3.0
+# Verschieben statt strecken (21.12.2026): Knoten mit z > 0 nach vorn, mit
+# z < 0 nach hinten, Knoten auf der Mittelebene bleiben. Die Dreiecke ueber
+# der Mittelebene werden zur geraden Schmalseite; keines kippt (geprueft).
+_z = V[platte_v, 2]
+V[platte_v, 2] = _z + np.sign(np.where(np.abs(_z) < 1e-4, 0.0, _z)) * (PLATTE_MM / 2.0 - 1.5)
 print('Platte:', int(platte_f.sum()), 'Flaechen,', int(platte_v.sum()), 'Knoten, Dicke', PLATTE_MM, 'mm')
 
 # Dreiecksnormalen

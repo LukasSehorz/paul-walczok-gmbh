@@ -1,5 +1,7 @@
 """Teamfoto: Hintergrund mit Nano Banana 3 weichgezeichnet (15.12.2026).
 
+abgeloest am 21.12.2026 durch team_oval.py
+
 Wunsch Lukas (15.12.2026, nach Ansicht der Seite): "immer noch zu scharf".
 Wirklich der ganze Hintergrund unscharf, auch direkt hinter und neben den
 Personen, und nach links, rechts, oben und unten immer staerker. Links und
