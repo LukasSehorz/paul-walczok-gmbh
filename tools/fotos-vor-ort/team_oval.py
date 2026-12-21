@@ -65,6 +65,12 @@ HALBACHSE_LINKS = 600                  # Innenrand des scharfen Ovals links: x =
 HALBACHSE_RECHTS = 560                 # rechts: x = 1360
 HALBACHSE_OBEN = 500                   # oben: y = 120 (Scheitel der Koepfe)
 HALBACHSE_UNTEN = 1250                 # unten weit ausserhalb: Boden bei den Fuessen bleibt scharf
+# Ovalgroesse als Faktor auf die Halbachsen (links, rechts, oben), < 1 = Unschaerfe
+# beginnt naeher an der Gruppe. Ueberschreibbar per Umgebungsvariable OVAL_SKALA.
+OVAL_SKALA = float(os.environ.get("OVAL_SKALA", "0.6"))   # 21.12.2026 nachmittags (Lukas: mehr Flaeche Richtung Personen)
+HALBACHSE_LINKS *= OVAL_SKALA
+HALBACHSE_RECHTS *= OVAL_SKALA
+HALBACHSE_OBEN *= OVAL_SKALA
 FORM_P = 2.6                           # 2 = Ellipse, groesser = eckiger (Superellipse)
 ANSTIEG = 0.7                          # Breite des weichen Anstiegs, Anteil der Halbachse (links 420 px, oben 350 px)
 PERSONEN_FREI = 5                      # bis zu diesem Abstand neben einer Person bleibt alles scharf
@@ -72,7 +78,9 @@ PERSONEN_RAMPE = 130                   # danach steigt die Unschaerfe ueber dies
 # Groesste Unschaerfe als Anteil von RADIUS (wie team_unscharf.py STAERKE 1.0).
 # Die Fassung vom 15.12.2026 hatte 0.7, hier gut die Haelfte davon weniger:
 # 0.30 = Sigma rund 9,6 px im Original, 7,9 px im fertigen Bild.
-STAERKE = 0.30
+# 21.12.2026 nachmittags: Lukas meinte nicht staerker, sondern mehr Flaeche
+# Richtung Personen. Staerke bleibt 0.30, das Oval wird enger (OVAL_SKALA).
+STAERKE = float(os.environ.get("STAERKE", "0.30"))
 STUFEN = 16
 PAD = 64                               # Rand im Original fuer das Weichzeichnen
 
