@@ -24,6 +24,10 @@
 #       15.12.2026 abends: auch Werkbank, Koffer und Rollbretter rechts hinter
 #       dem Stuhl sind weg (laser_werkbank.py, ebenfalls aus laser_film.py;
 #       braucht zusaetzlich rembg mit dem SAM-Modell, Laufzeit rund 40 Minuten).
+#       22.12.2026, Kundenwunsch: Tritt und Werkbank bleiben doch im Bild (der
+#       ersetzte Hintergrund wackelte am Stuhl). Auf der Seite liegt wieder die
+#       Fassung aus Commit 41ad7a9, nur ohne Zettel. Beim Neubauen in
+#       laser_film.py die Schritte 3b und 3c weglassen.
 #       Nur Laserfilm + Poster neu bauen (ohne vo-laser-mitarbeiter.jpg):
 #       die Zeilen bis "Poster" einzeln ausfuehren.
 #   vo-laser-poster.jpg                erstes Bild davon.
